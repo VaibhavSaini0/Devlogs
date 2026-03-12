@@ -1,36 +1,70 @@
-"use client";
+"use client"
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query"
 
-async function fetchStats() {
-  const res = await fetch("/api/dashboard");
-  return res.json();
-}
+import { fetchDashboard } from "@/lib/api"
 
-export default function Dashboard() {
-  const { data, isLoading } = useQuery({
+import { StatsCard } from "@/components/dashboard/StatsCard"
+import { ActivityChart } from "@/components/dashboard/ActivityChart"
+import { TagCloud } from "@/components/dashboard/TagCloud"
+
+export default function DashboardPage() {
+
+  const { data } = useQuery({
     queryKey: ["dashboard"],
-    queryFn: fetchStats,
-  });
+    queryFn: fetchDashboard,
+  })
 
-  if (isLoading) return <p>Loading...</p>;
+  if (!data) return null
 
   return (
-    <div className="p-6 grid grid-cols-3 gap-6">
-      <div className="border p-4">
-        <h3>Total Entries</h3>
-        <p>{data.totalEntries}</p>
+    <div className="space-y-6">
+
+      {/* Page header */}
+      <div>
+        <h1 className="text-2xl font-bold">
+          Dashboard
+        </h1>
+
+        <p className="text-sm text-muted-foreground">
+          Your developer journey at a glance
+        </p>
       </div>
 
-      <div className="border p-4">
-        <h3>Total Projects</h3>
-        <p>{data.totalProjects}</p>
+      {/* Stats cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+        <StatsCard
+          title="Entries"
+          value={data.totalEntries}
+        />
+
+        <StatsCard
+          title="Projects"
+          value={data.totalProjects}
+        />
+
+        <StatsCard
+          title="Resources"
+          value={data.totalResources}
+        />
+
+        <StatsCard
+          title="Day Streak"
+          value={data.streak}
+        />
+
       </div>
 
-      <div className="border p-4">
-        <h3>Total Resources</h3>
-        <p>{data.totalResources}</p>
+      {/* Charts section */}
+      <div className="grid gap-6 lg:grid-cols-2">
+
+        <ActivityChart data={data.weeklyActivity} />
+
+        <TagCloud tags={data.topTags} />
+
       </div>
+
     </div>
-  );
+  )
 }
